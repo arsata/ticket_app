@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>لیست تیکت‌ها</h2>
+
+<!-- بخش فیلترها -->
+<div class="filters">
+    <form method="get" class="filter-form">
+        <div class="filter-group">
+            <label for="status">وضعیت:</label>
+            <select name="status" id="status">
+                <option value="">همه وضعیت‌ها</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" 
+                        {% if current_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label for="priority">اولویت:</label>
+            <select name="priority" id="priority">
+                <option value="">همه اولویت‌ها</option>
+                {% for value, label in priority_choices %}
+                    <option value="{{ value }}" 
+                        {% if current_priority == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="filter-actions">
+            <button type="submit" class="btn">فیلتر کن</button>
+            <a href="{% url 'ticket_create' %}" class="btn btn-success">تیکت جدید</a>
+        </div>
+    </form>
+</div>
+
+<!-- بخش مرتب‌سازی -->
+<div class="sorting">
+    <span>مرتب‌سازی:</span>
+    <a href="?status={{ current_status }}&priority={{ current_priority }}&sort=-created_at" 
+       class="sort-link {% if current_sort == '-created_at' %}active{% endif %}">
+        جدیدترین
+    </a>
+    <a href="?status={{ current_status }}&priority={{ current_priority }}&sort=priority" 
+       class="sort-link {% if current_sort == 'priority' %}active{% endif %}">
+        اولویت
+    </a>
+</div>
+
+<!-- جدول تیکت‌ها -->
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>عنوان</th>
+                <th>وضعیت</th>
+                <th>اولویت</th>
+                <th>تاریخ ایجاد</th>
+                <th>عملیات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+                <tr>
+                    <td>{{ ticket.title }}</td>
+                    <td>
+                        <span class="status-badge status-{{ ticket.status|lower }}">
+                            {{ ticket.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="priority-badge priority-{{ ticket.priority|lower }}">
+                            {{ ticket.priority }}
+                        </span>
+                    </td>
+                    <td>{{ ticket.created_at|date:"Y/m/d H:i" }}</td>
+                    <td class="actions">
+                        <a href="{% url 'ticket_update' ticket.id %}" class="btn btn-sm">ویرایش</a>
+                        <a href="{% url 'ticket_delete' ticket.id %}" class="btn btn-sm btn-danger">حذف</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5" class="no-tickets">
+                        هیچ تیکتی یافت نشد
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

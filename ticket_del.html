@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-container">
+    <h2>حذف تیکت</h2>
+    
+    <p>آیا از حذف تیکت "{{ ticket.title }}" مطمئن هستید؟</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">بله، حذف کن</button>
+        <a href="{% url 'ticket_list' %}" class="btn" style="background-color: #95a5a6;">انصراف</a>
+    </form>
+</div>
+{% endblock %}
